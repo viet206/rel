@@ -1,90 +1,39 @@
-#ifndef RAW_EXECUTION_LAYER_H
-#define RAW_EXECUTION_LAYER_H
+#ifndef RAW_EXECUTION_LAYER
+#define RAW_EXECUTION_LAYER
 
-#define __VERSION "0.1-preview"
+#define __ENABLE_DEBUG_CONTEXT__ 1
 
-#define READ_OPCODE(word) word & 0xFF
-#define READ_DST_REG(word) ( word >> 8 ) & 0xF
-#define READ_SRC_REG(word) ( word >> 12 ) & 0xF
-#define READ_OPT_REG(word) ( word >> 16 ) & 0xF
+#define DEF_LABEL(num,name) [num] = &&HANDLER_##name
+#define DEF_OPCODE(name,handler) HANDLER_##name: { handler; }
 
-#define READ_IMM12(word) (( word >> 20 ) & 0xFFF)
-#define READ_IMM16(word) (( word >> 16 ) & 0xFFFF )
-#define READ_IMM20(word) (( word >> 12 ) & 0xFFFFF )
+#define READ_OP (( word >> 24 ) & 0xFF )
+#define READ_DST (( word >> 20 ) & 0xF )
+#define READ_SRC (( word >> 16 ) & 0xF )
+#define READ_IMM ( word & 0xFFFF )
 
-// Write General Instruction
-#define __WGI16__(word,op,dst,src,imm) \
-  word = ( op & 0xFF ) | \
-        (( dst & 0xF ) << 8 ) | \
-        (( src & 0xF ) << 12 ) | \
-        (( imm & 0xFFFF ) << 16 )
+#if __ENABLE_DEBUG_CONTEXT__ == 1
 
-#define __WGI12__(word,op,dst,src,opt,imm) \
-  word = ( op & 0xFF ) | \
-        (( dst & 0xF ) << 8 ) | \
-        (( src & 0xF ) << 12 ) | \
-        (( opt & 0xF ) << 16 ) | \
-        (( imm & 0xFFF ) << 20 )
+	#include <stdio.h>
 
-#define __WGI20__(word,op,dst,imm) \
-  word = ( op & 0xFF ) | \
-        (( dst & 0xF ) << 8 ) | \
-        (( imm & 0xFFFFF ) << 12 )
+	#define PRINT_WORD \
+		printf("opcode: %d\n",READ_OP); \
+		printf("dst: r%d\n",READ_DST); \
+		printf("src: r%d\n",READ_SRC); \
+		printf("imm: %d\n",READ_IMM)
 
-// Define Alias Register
-#define SRC_REG r[READ_SRC_REG(word)]
-#define DST_REG r[READ_DST_REG(word)]
-#define OPT_REG r[READ_OPT_REG(word)]
+	#define DUMP_BYTECODE(buf,size) \
+		for ( int i = 0 ; i < size ; i++ ) { \
+			printf("%08x\n",buf[i]); \
+		}
 
-// Define Next Handler
-#define NEXT \
-	word = *(++c); \
-	goto *table[READ_OPCODE(word)]
+#else
 
-#define DEF_LABEL(name,op) \
-	[name] = &&handler_##op
+	#define PRINT_WORD (void)0
 
-#define DEF_OPCODE(name,handler) \
-	handler_##name: { \
-		handler; \
-		NEXT; \
-	}
-
-#define __MATH__(operator) \
-	DST_REG = SRC_REG operator OPT_REG
-
-#define __JUMP__(op) \
-	if ( DST_REG op SRC_REG ) { \
-		c += READ_IMM16(word); \
-	} \
-
-enum {
-	OP_MOV,
-  OP_ADD,
-  OP_SUB,
-  OP_MUL,
-  OP_DIV,
-  OP_JNE,
-  OP_JEQ,
-  OP_JLT,
-  OP_JGT,
-  OP_CALL,
-  OP_RET,
-  OP_LBU,
-  OP_SBU,
-	OP_EXIT = 0xFF
-};
+#endif
 
 typedef unsigned int word_t;
-typedef unsigned char cell_t;
 
-typedef union {
-
-  word_t* restrict w;
-  cell_t* restrict c;
-
-}ptr_t;
-
-int rel_main(word_t* restrict c);
+int __rel_start__(word_t* restrict word);
 
 #endif

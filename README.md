@@ -1,5 +1,5 @@
 # REL Programming Language
-REL ( Raw Execution Layer ) Là 1 máy ảo siêu nhỏ , siêu nhẹ . được thiết kế để chạy trên môi trường khắc nghiệt .
+REL ( Raw Execution Layer ) Là 1 máy ảo nhỏ , và đơn giản . Nó đơn giản đến mức chỉ là một phần mềm thực thi mã trung gian
 ## Lưu ý
 Dự án vẫn còn đang phát triển . Bạn có thể đóng góp nó
 ## Giấy phép

@@ -1,62 +1,115 @@
 #include "rel.h"
-#include <stdio.h>
 
-int rel_main(word_t* restrict c) {
-	int r[10] = {0};
-	word_t word;
-  cell_t __local_stack__[1024] = {0};
+#define __NEXT_HANDLER__ \
+	word = *(++s); \
+	goto *table[READ_OP]
 
-  ptr_t stack;
-  stack.c = __local_stack__;
+#define __MATH__(op) \
+	r[READ_DST] op##= r[READ_SRC]
 
-	static const void* const table[] = {
-		DEF_LABEL(OP_MOV,mov),
-		DEF_LABEL(OP_ADD,add),
-		DEF_LABEL(OP_SUB,sub),
-		DEF_LABEL(OP_EXIT,exit),
-    DEF_LABEL(OP_JEQ,jeq),
-    DEF_LABEL(OP_JNE,jne),
-    DEF_LABEL(OP_JLT,jlt),
-    DEF_LABEL(OP_JGT,jgt),
-    DEF_LABEL(OP_CALL,call),
-    DEF_LABEL(OP_RET,ret),
-    DEF_LABEL(OP_LBU,lbu),
-    DEF_LABEL(OP_SBU,sbu)
+#define __JUMP__(op) \
+	if ( r[READ_DST] op##= r[READ_SRC] ) s += READ_IMM
+
+int __rel_start__(word_t* restrict s) {
+
+	const void* const table[] = {
+		DEF_LABEL(0x00,MOV),
+		DEF_LABEL(0x01,ADD),
+		DEF_LABEL(0x02,SUB),
+		DEF_LABEL(0x03,MUL),
+		DEF_LABEL(0x04,DIV),
+		DEF_LABEL(0x05,MOD),
+		DEF_LABEL(0x06,JNE),
+		DEF_LABEL(0x07,JEQ),
+		DEF_LABEL(0x08,JLT),
+		DEF_LABEL(0x09,JGT),
+		DEF_LABEL(0x0A,CALL),
+		DEF_LABEL(0x0B,RET),
+		DEF_LABEL(0xFF,EXIT)
 	};
 
-	word = *c;
-	goto *table[READ_OPCODE(word)];
+	int r[32];
+	int* stack = &r[16];
+	word_t* point = s;
+	int word;
 
-	DEF_OPCODE(mov,
-		r[READ_DST_REG(word)] = READ_IMM16(word)
+	word = *s;
+	goto *table[READ_OP];
+
+	DEF_OPCODE(MOV,
+		PRINT_WORD;
+		r[READ_DST] = READ_IMM;
+		__NEXT_HANDLER__;
 	)
 
-  DEF_OPCODE(call,
-    (void)0
-  )
+	DEF_OPCODE(ADD,
+		PRINT_WORD;
+		__MATH__(+);
+		__NEXT_HANDLER__
+	)
 
-  DEF_OPCODE(ret,
-    (void)0
-  )
+	DEF_OPCODE(SUB,
+		PRINT_WORD;
+		__MATH__(-);
+		__NEXT_HANDLER__
+	)
 
-  DEF_OPCODE(lbu,
-    (void)0
-  )
+	DEF_OPCODE(MUL,
+		PRINT_WORD;
+		__MATH__(*);
+		__NEXT_HANDLER__
+	)
 
-  DEF_OPCODE(sbu,
-    (void)0
-  )
+	DEF_OPCODE(DIV,
+		PRINT_WORD;
+		__MATH__(/);
+		__NEXT_HANDLER__
+	)
 
-	DEF_OPCODE(add,__MATH__(+));
-	DEF_OPCODE(sub,__MATH__(-));
-  DEF_OPCODE(mul,__MATH__(*));
-  DEF_OPCODE(div,__MATH__(/));
-  DEF_OPCODE(mod,__MATH__(%));
-  DEF_OPCODE(jeq,__JUMP__(==));
-  DEF_OPCODE(jne,__JUMP__(!=));
-  DEF_OPCODE(jlt,__JUMP__(<));
-  DEF_OPCODE(jgt,__JUMP__(>));
+	DEF_OPCODE(MOD,
+		PRINT_WORD;
+		__MATH__(%);
+		__NEXT_HANDLER__
+	)
 
-handler_exit:
-	return r[0];
+	DEF_OPCODE(JNE,
+		PRINT_WORD;
+		__JUMP__(!);
+		__NEXT_HANDLER__
+	)
+
+	DEF_OPCODE(JEQ,
+		PRINT_WORD;
+		__JUMP__(=);
+		__NEXT_HANDLER__
+	)
+
+	DEF_OPCODE(JGT,
+		PRINT_WORD;
+		__JUMP__(>);
+		__NEXT_HANDLER__
+	)
+
+	DEF_OPCODE(JLT,
+		PRINT_WORD;
+		__JUMP__(<);
+		__NEXT_HANDLER__
+	)
+
+	DEF_OPCODE(CALL,
+		PRINT_WORD;
+		*stack++ = s - point;
+		__NEXT_HANDLER__
+	)
+
+	DEF_OPCODE(RET,
+		PRINT_WORD;
+		s + *stack--;
+		__NEXT_HANDLER__
+	)
+
+	DEF_OPCODE(EXIT,
+		PRINT_WORD;
+		return r[0];
+	)
 }
