@@ -49,6 +49,9 @@ typedef enum {
 	OP_JNC,
 	OP_CALL,
 	OP_RET,
+	OP_SYS,
+	OP_PUSH,
+	OP_DROP,
 	OP_EXIT
 }opcodes_list;
 

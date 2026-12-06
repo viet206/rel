@@ -19,13 +19,17 @@
 	} \
 	NEXT_HANDLER
 
+const word_t* restrict point;
+
+extern void (*syscall_tab[2])(int*);
+
 int rel_main(const word_t* restrict c) {
 	word_t word = 0;
 	int r[16] = {0};
 	int _local_stack_[16] = {0};
 
-	const word_t* point = c;
 	int* restrict stack = _local_stack_;
+	point = c;
 
 	const void* const table[] = {
 		[OP_MOV] = &&handler_mov,
@@ -42,6 +46,9 @@ int rel_main(const word_t* restrict c) {
 		[OP_JNC] = &&handler_jnc,
 		[OP_CALL] = &&handler_call,
 		[OP_RET] = &&handler_ret,
+		[OP_SYS] = &&handler_sys,
+		[OP_PUSH] = &&handler_push,
+		[OP_DROP] = &&handler_drop,
 		[OP_EXIT] = &&handler_exit
 	};
 
@@ -70,6 +77,21 @@ handler_call:
 handler_ret:
 	DEBUG_PRINT_WORD;
 	c += *(--stack);
+	NEXT_HANDLER;
+
+handler_push:
+	DEBUG_PRINT_WORD;
+	*(stack++) = (int)(READ_IMM);
+	NEXT_HANDLER;
+
+handler_drop:
+	DEBUG_PRINT_WORD;
+	--stack;
+	NEXT_HANDLER;
+
+handler_sys:
+	DEBUG_PRINT_WORD;
+	syscall_tab[READ_IMM](stack);
 	NEXT_HANDLER;
 
 handler_not:
