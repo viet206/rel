@@ -39,7 +39,7 @@ typedef enum {
 	OP_ADD,
 	OP_JEQ,
 	OP_JNE,
-	OP_EXIT = 0xFF
+	OP_EXIT
 }opcodes_list;
 
 int rel_main(const word_t* restrict c);

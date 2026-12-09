@@ -24,6 +24,10 @@
 #define __RDK_TRUE__ 1
 #define __RDK_FALSE__ 0
 
+#define __MAX_TOKEN__ 32
+#define __MAX_TOKEN_SIZE__ 32
+#define __MAX_LINE_SIZE__ 64
+
 typedef enum {
 	RI_PATTERN,
 	FULL_PATTERN,
@@ -42,29 +46,39 @@ typedef struct {
 typedef struct {
 	int pc;
 	int cap;
+
 	label_t lb;
 	label_t req;
-	uint32_t code[];
+
+	char* line;
+	char** token;
+	uint32_t* code;
 }ras_t;
 
 typedef struct {
-    const char *key;
-    int fm;t;
+    const char *name;
+    int fmt;
     uint32_t code;
 }symbol_t;
 
 #define __DEFINE_OPFMT__(k,f,opcode) \
 	{ \
-	.key = k , \
+	.name = k , \
 	.fmt = f , \
 	.code = opcode \
 	}
 
+extern const symbol_t const symtab[];
+extern int symtab_size;
+
 ras_t* ras_init(int size);
 int ras_free(ras_t* ctx);
+int ras_realloc(ras_t* ctx);
 
 int rdk_asline(ras_t *ctx,char *line);
 int rdk_decode(ras_t* c);
+
+int ras_file(char* out,char* in);
 
 #endif
 

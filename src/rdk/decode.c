@@ -6,100 +6,109 @@
 - thêm các Macro __GET_*__(word)
 */
 
-static const int const op_sym[] = {
-	[OP_MOV] = RI_PATTERN,
-	[OP_ADD] = FULL_PATTERN,
-	[OP_EXIT] = SINGLE_PATTERN,
-	[OP_JNE] = FULL_PATTERN,
-	[OP_JEQ] = FULL_PATTERN
-};
+#define __RDK_READ_OPCODE__(w) ( w & 0xFF )
+#define __RDK_READ_RL__(w) (( w >> 8 ) & 0xF )
+#define __RDK_READ_RR__(w) (( w >> 12 ) & 0xF )
+#define __RDK_READ_IMM__(w) (( w >> 16 ) & 0xFFFF )
 
-static const char* const op_name[] = {
-	[OP_MOV] = "mov",
-	[OP_ADD] = "add",
-	[OP_EXIT] = "exit",
-	[OP_JEQ] = "jeq",
-	[OP_JNE] = "jne",
-};
+#define __CHECK_RANGE__ \
+	if ( pc >= code_size ) return __RDK_TRUE__
+
+int __LOOKUP_OPCODE__(symbol_t* sym,int op) {
+
+	for ( int i = 0 ; i < symtab_size ; i++ ) {
+		if ( symtab[i].code == op ) {
+			*sym = symtab[i];
+			return __RDK_TRUE__;
+		}
+	}
+	return __RDK_FALSE__;
+}
 
 int rdk_decode(ras_t* c) {
 	int pc = 0;
+	int code_size = c->pc;
 	int cap = c->cap;
 	uint32_t* code = c->code;
-	int word , op , dst , src , imm;
+	int word;
+	symbol_t sym;
 
 	word = code[pc];
-	int pattern = op_sym[__GET_OP__(word)];
+	__LOOKUP_OPCODE__(&sym,__RDK_READ_OPCODE__(word));
 
 	puts("Disassemble REL Bytecode , LE 32-bit");
 
 hook:
-	switch(pattern) {
+	switch(sym.fmt) {
 		case RI_PATTERN:
-			if ( pc > c->pc ) return _RDK_TRUE_;
-			imm = __GET_IMM__(word);
-			dst = __GET_DST__(word);
-
+			__CHECK_RANGE__;
 			printf("%08x: %08x %s r%d , %d \n",
 				pc,
 				word,
-				op_name[__GET_OP__(word)],
-				dst,
-				__GET_IMM__(word)
+				sym.name,
+				__RDK_READ_RL__(word),
+				__RDK_READ_IMM__(word)
 			);
 
 			word = code[++pc];
-			pattern = op_sym[__GET_OP__(word)];
+			__LOOKUP_OPCODE__(&sym,__RDK_READ_OPCODE__(word));
 			goto hook;
 
 		case FULL_PATTERN:
-			if ( pc > c->pc ) return _RDK_TRUE_;
-			dst = __GET_DST__(word);
-			src = __GET_SRC__(word);
-			imm = __GET_IMM__(word);
-
+			__CHECK_RANGE__;
 			printf("%08x: %08x %s r%d , r%d , %d\n",
 				pc,
 				word,
-				op_name[__GET_OP__(word)],
-				dst,
-				src,
-				imm
+				sym.name,
+				__RDK_READ_RL__(word),
+				__RDK_READ_RR__(word),
+				__RDK_READ_IMM__(word)
 			);
 
 			word = code[++pc];
-			pattern = op_sym[__GET_OP__(word)];
+			__LOOKUP_OPCODE__(&sym,__RDK_READ_OPCODE__(word));
 			goto hook;
 
 		case SINGLE_PATTERN:
-			if ( pc > c->pc ) return _RDK_TRUE_;
-			op = __GET_OP__(word);
-
+			__CHECK_RANGE__;
 			printf("%08x: %08x %s\n",
 				pc,
 				word,
-				op_name[op]
+				sym.name
 			);
 
 			word = code[++pc];
-			pattern = op_sym[__GET_OP__(word)];
+			__LOOKUP_OPCODE__(&sym,__RDK_READ_OPCODE__(word));
 			goto hook;
 
 		case IMM_PATTERN:
-			if ( pc > c->pc ) return _RDK_TRUE_;
-			op = __GET_OP__(word);
-			imm = __GET_IMM__(word);
+			__CHECK_RANGE__;
 
 			printf("%08x: %08x %s %d\n",
 				pc,
 				word,
-				op_name[op],
-				imm
+				sym.name,
+				__RDK_READ_IMM__(word)
 			);
 
 			word = code[++pc];
-			pattern = op_sym[__GET_OP__(word)];
+			__LOOKUP_OPCODE__(&sym,__RDK_READ_OPCODE__(word));
 			goto hook;
+
+		case JUMP_PATTERN:
+			__CHECK_RANGE__;
+			printf("%08x: %08x %s r%d , r%d , %d\n",
+				pc,
+				word,
+				sym.name,
+				__RDK_READ_RL__(word),
+				__RDK_READ_RR__(word),
+				__RDK_READ_IMM__(word)
+				);
+			
+				word = code[++pc];
+				__LOOKUP_OPCODE__(&sym,__RDK_READ_OPCODE__(word));
+				goto hook;
 	}
 	return 1;
 }

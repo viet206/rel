@@ -1,56 +1,72 @@
 #include "rdk.h"
 
-/* Tối ưu
-- Tinh gọn mã nguồn
-- Thêm Verity vào Pipeline
-- triển khai patch theo ID nếu cần
-- thêm __WGI__ thay cho __GEN_INSTR__
+/* Lỗi
+- Token bị bẩn
+
+*** Yêu cầu nâng cấp
+- Checking Format
+- Dump dữ liệu ( set thông qua __RAL_ENABLE_VERBOSE__ )
+- đổi tên RAS -> RAL ( Rel Assembler 1 line )
 */
 
-const sym_t symtab[] = {
-	SET_SYM("mov",RI_PATTERN,OP_MOV),
-	SET_SYM("add",FULL_PATTERN,OP_ADD),
-	SET_SYM("exit",SINGLE_PATTERN,OP_EXIT),
-	SET_SYM("jeq",JUMP_PATTERN,OP_JEQ),
-	SET_SYM("jne",JUMP_PATTERN,OP_JNE)
+#define __WGI__(opcode,dst,src,imm) \
+	( \
+	( opcode & 0xFF ) | \
+	( dst & 0xF ) << 8 | \
+	( src & 0xF ) << 12 | \
+	( imm & 0xFFFF ) << 16 )
+
+#define __REG_TO_INT__(token) strtol(token + 1,&end,0)
+#define __IMM_TO_INT__(token) strtol(token,&end,0)
+
+#define __EMIT_INSTRUCTION__ \
+	c->code[(c->pc)++] = word; \
+	break
+
+const symbol_t symtab[] = {
+	__DEFINE_OPFMT__("mov",RI_PATTERN,OP_MOV),
+	__DEFINE_OPFMT__("add",FULL_PATTERN,OP_ADD),
+	__DEFINE_OPFMT__("exit",SINGLE_PATTERN,OP_EXIT),
+	__DEFINE_OPFMT__("jeq",JUMP_PATTERN,OP_JEQ),
+	__DEFINE_OPFMT__("jne",JUMP_PATTERN,OP_JNE)
 };
 
-int __LOOKUP_SYM__(sym_t* out,char* op) {
-	int size = sizeof(symtab) / sizeof(symtab[0]);
+int symtab_size = sizeof(symtab) / sizeof(symtab[0]);
 
-	for ( int i = 0 ; i < size ; i++ ) {
-		if (strcmp(op,symtab[i].key) == 0) {
+int __LOOKUP_SYM__(symbol_t* out,char* op) {
+
+	for ( int i = 0 ; i < symtab_size ; i++ ) {
+		if (strcmp(op,symtab[i].name) == 0) {
 			*out = symtab[i];
-			return _RDK_TRUE_;
+			return __RDK_TRUE__;
 		}
 	}
-	return _RDK_FALSE_;
+	return __RDK_FALSE__;
 };
 
 int __NEW_LABEL__(ras_t* c,char* label) {
 	label_t* lb = &c->lb;
 
 	strcpy(lb->name[lb->count],label);
-	lb->addr[lb->count] = c->pc;
+	lb->addr[lb->count] = c->pc - 1; // -1 để còn chỗ fetch đúng *(++c)
 	lb->count += 1;
 
-	return _RDK_TRUE_;
+	return __RDK_TRUE__;
 }
 
 int __NEW_REQUEST__(ras_t* c,char* name) {
-	req_t* req = &c->req;
+	label_t* req = &c->req;
 
 	strcpy(req->name[req->count],name);
 	req->addr[req->count] = c->pc;
-	req->is_patched[req->count] = _RDK_FALSE_;
 	req->count += 1;
 
-	return _RDK_TRUE_;
+	return __RDK_TRUE__;
 }
 
 int __PATCH_ALL__(ras_t* c) {
 	label_t* lb = &c->lb;
-	req_t* req = &c->req;
+	label_t* req = &c->req;
 	int pc;
 	int addr;
 	int patched = 0;
@@ -60,37 +76,37 @@ int __PATCH_ALL__(ras_t* c) {
 		for ( int j = 0 ; j < lb->count ; j++ ) {
 			if (strcmp(req->name[i],lb->name[j]) == 0) {
 				pc = req->addr[i];
-				addr = lb->addr[j];
+				addr = lb->addr[j];;
 				patched += 1;
 
 				c->code[pc] &= 0x0000FFFF;
 				c->code[pc] |= ( addr & 0xFFFF ) << 16;
-				req->is_patched[i] = _RDK_TRUE_;
 
 				break;
 			}
 		}
 	}
 	if ( patched < req->count ) {
-		return _RDK_FALSE_;
+		return __RDK_FALSE__;
 	}
-	return _RDK_TRUE_;
+	return __RDK_TRUE__;
 }
 
 int rdk_asline(ras_t* c,char* instr) {
-	char line[64] = {0};
-	char* tok[10] = {0};
-	int tc = 0; // Token Counter
+	char* line = c->line;
+	char** tok = c->token;
+	int tc = 0;
 	char* end;
 	char* cur_token;
 
-	sym_t op;
+	symbol_t op;
 	int r0;
 	int r1;
 	int imm;
 	uint32_t word;
 
 	memcpy(line,instr,strlen(instr));
+	printf("line: %s\n",line);
 
 	// Lexing
 	cur_token = strtok(line,"\n\t\r, ");
@@ -104,58 +120,49 @@ int rdk_asline(ras_t* c,char* instr) {
 	//label
 	if ( *tok[0] == ':' ) {
 		__NEW_LABEL__(c,tok[0] + 1);
-		return _RDK_TRUE_;
+		return __RDK_TRUE__;
 	}
 
 	// Dispatch
 	if (!__LOOKUP_SYM__(&op,tok[0])) {
-		printf("Token: %s not command\n",tok[0]);
+		printf("Token %d: %s not command\n",tc,tok[0]);
 		exit(1);
 	}
 
-	switch (op.patt) {
+	switch (op.fmt) {
 		case RI_PATTERN:
-			r0 = strtol(tok[1] + 1,&end,0);
-			imm = strtol(tok[2],&end,0);
+			r0 = __REG_TO_INT__(tok[1]);
+			imm = __IMM_TO_INT__(tok[2]);
 
-			word = __GEN_INSTR__(op.code,r0,0,imm);
-			c->code[c->pc++] = word;
-
-			break;
+			word = __WGI__(op.code,r0,0,imm);
+			__EMIT_INSTRUCTION__;
 
 		case FULL_PATTERN:
-			r0 = strtol(tok[1] + 1,&end,0);
-			r1 = strtol(tok[2] + 1,&end,0);
-			imm = strtol(tok[3],&end,0);
+			r0 = __REG_TO_INT__(tok[1]);
+			r1 = __REG_TO_INT__(tok[2]);
+			imm = __IMM_TO_INT__(tok[3]);
 
-			word = __GEN_INSTR__(op.code,r0,r1,imm);
-			c->code[c->pc++] = word;
-
-			break;
+			word = __WGI__(op.code,r0,r1,imm);
+			__EMIT_INSTRUCTION__;
 
 		case SINGLE_PATTERN:
-			word = __GEN_INSTR__(op.code,0,0,0);
-			c->code[c->pc++] = word;
-
-			if ( op.code == 0xFF ) exit(3);
-			break;
+			word = __WGI__(op.code,0,0,0);
+			__EMIT_INSTRUCTION__;
 
 		case IMM_PATTERN:
-			imm = strtol(tok[3],&end,0);
-			word = __GEN_INSTR__(op.code,0,0,imm);
+			imm = __IMM_TO_INT__(tok[1]);
 
-			c->code[c->pc++] = word;
-			break;
+			word = __WGI__(op.code,0,0,imm);
+			__EMIT_INSTRUCTION__;
 
 		case JUMP_PATTERN:
 			__NEW_REQUEST__(c,tok[3] + 1);
 
-			r0 = strtol(tok[1] + 1,&end,0);
-			r1 = strtol(tok[2] + 1,&end,0);
+			r0 = __REG_TO_INT__(tok[1]);
+			r1 = __REG_TO_INT__(tok[2]);
 
-			word = __GEN_INSTR__(op.code,r0,r1,0);
-			c->code[c->pc++] = word;
-			break;
+			word = __WGI__(op.code,r0,r1,0);
+			__EMIT_INSTRUCTION__;
 	}
-	return _RDK_TRUE_;
+	return __RDK_TRUE__;
 }
