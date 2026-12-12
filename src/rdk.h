@@ -18,42 +18,55 @@
 #include <stdint.h>
 #include <string.h>
 #include <errno.h>
+#include <ctype.h>
 
 #include "rel.h"
 
-#define __RDK_TRUE__ 1
-#define __RDK_FALSE__ 0
+#define RDK_TRUE 1
+#define RDK_FALSE 0
 
-#define __MAX_TOKEN__ 32
+#define __MAX_TOKEN_SLOT__ 8
 #define __MAX_TOKEN_SIZE__ 32
 #define __MAX_LINE_SIZE__ 64
 
 typedef enum {
-	RI_PATTERN,
-	FULL_PATTERN,
-	SINGLE_PATTERN,
-	IMM_PATTERN,
-	LABEL_PATTERN,
-	JUMP_PATTERN,
+	RI_OPFMT,
+	FULL_OPFMT,
+	SINGLE_OPFMT,
+	IMM_OPFMT,
+	LABEL_OPFMT,
+	DIRECTIVE_OPFMT,
+	JUMP_OPFMT,
 }fmt_instr;
-
-typedef struct {
-	char name[32][32];
-	int addr[32];
-	int count;
-}label_t;
 
 typedef struct {
 	int pc;
 	int cap;
+	int cur_line;
+	int cur_token;
 
-	label_t lb;
-	label_t req;
+	char* token[32];
+	int tc;
+	char line[64];
+	char stored_line[64];
 
-	char* line;
-	char** token;
+	char label[32][32];
+	int label_addr[32];
+	int lc;
+
+	char req[32][32];
+	int req_addr[32];
+	int rc;
+
 	uint32_t* code;
-}ras_t;
+}relc_t;
+
+typedef struct {
+	uint8_t op;
+	uint8_t reg_left;
+	uint8_t  reg_right;
+	uint16_t imm;
+}instr_t;
 
 typedef struct {
     const char *name;
@@ -61,24 +74,20 @@ typedef struct {
     uint32_t code;
 }symbol_t;
 
-#define __DEFINE_OPFMT__(k,f,opcode) \
+#define DEFINE_SYMBOL(k,f,opcode) \
 	{ \
 	.name = k , \
 	.fmt = f , \
 	.code = opcode \
 	}
 
-extern const symbol_t const symtab[];
-extern int symtab_size;
+relc_t* relc_init(int size);
+int relc_free(relc_t* ctx);
 
-ras_t* ras_init(int size);
-int ras_free(ras_t* ctx);
-int ras_realloc(ras_t* ctx);
+void relc_dasm(uint32_t* code,int size);
+void relc_line(relc_t* c,char* line);
+int relc_dump_ctx(relc_t* c);
 
-int rdk_asline(ras_t *ctx,char *line);
-int rdk_decode(ras_t* c);
-
-int ras_file(char* out,char* in);
+void cli_parse_arg(char** arg);
 
 #endif
-

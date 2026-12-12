@@ -4,38 +4,37 @@
 - sửa code cho ras_init , ras_free sau khi thay đổi Context
 */
 
-ras_t* ras_init(int size) {
-	ras_t * local;
+relc_t* relc_init(int size) {
+	relc_t * local;
 
-	local = malloc(sizeof(ras_t));
-	local->line = malloc(__MAX_LINE_SIZE__);
-	local->token = malloc(__MAX_TOKEN__);
-
-	for ( int i = 0 ; i < __MAX_TOKEN__ ; i++ ) {
-		local->token[i] = malloc(__MAX_TOKEN_SIZE__);
+	local = malloc(sizeof(relc_t));
+	if (!local) {
+		puts("E: Init error");
+		exit(1);
 	}
 
-	local->code = malloc(size);
+	local->code = malloc(sizeof(uint32_t) * size);
+	if (!local->code) {
+		puts("E: Init Buffer code error");
+		exit(1);
+	}
+
+	// reset counter
+	local->tc = 0;
+	local->lc = 0;
+	local->rc = 0;
+	local->cur_line = 0;
+	local->cur_token = 0;
 
 	local->cap = size;
 
 	return local;
 }
 
-int ras_free(ras_t* ctx) {
+int relc_free(relc_t* ctx) {
 
-	for ( int i = 0; i < __MAX_TOKEN__ ; i++ ) {
-		free(ctx->token[i]);
-	}
-
-	free(ctx->line);
 	free(ctx->code);
-	free(ctx->token);
 	free(ctx);
 
-	return __RDK_TRUE__;
+	return RDK_TRUE;
 }
-
-int ral_clean(ral_t* ctx) {
-	memset(ctx->line,0,__MAX_LINE_SIZE__);
-};

@@ -1,18 +1,23 @@
 # Raw Execution Layer
-REL Là 1 máy ảo nhỏ , và đơn giản . Nó đơn giản đến mức chỉ là một phần mềm thực thi mã trung gian , các thiết kế của rel lấy cảm hứng rất nhiều từ toán học . Mục tiêu của REL là tạo ra một cái mà tôi gọi vui là "Mã Máy di động" ; Chỉ ảo hóa tối thiểu . Do đó nó phát sinh ít Overhead hơn rất nhiều so với Lua ; Nhằm để tạo ra các phần mềm có hiệu suất cao , đa nền tảng mà không cần sử dụng JIT ( Điều này rất hữu ích trên những môi trường thiếu tài nguyên ) . Và hơn nữa , nếu bạn là một người yêu thích việc viết Compiler nhưng không muốn phải đụng tới mã máy của X86 , ARM thì REL sẽ là một lựa chọn tốt . Vì ISA của nó cực kỳ đơn giản , sỡ hữu tính di động cao.
+## Giới thiệu
+REL ( Raw Execution Layer ) Là một máy trạng thái nhỏ , được thiết kế đơn giản nhằm cho mục đích nghiên cứu về giới hạn của các trình thông dịch thuần túy ( tức các trình thông dịch không sử dụng JIT ) và triển khai những thiết kế cốt lõi ( nghĩa là sẽ không có những thành phần cần thiết như GC , Type System , hay Checking ) . Thiết kế của REL thì được phát triển mạnh theo hướng AOT.
+## Mục đích
+REL được viết ra với khá nhiều mục đích:
+- Nghiên cứu : Tìm hiểu giới hạn tối đa của các trình thông dịch thuần túy
+- Backend nhẹ : REL sẽ rất phù hợp nếu bạn là người thích viết Compiler nhưng lại không muốn viết Backend ( có thể là để nhằm tập trung hơn , ... )
+- Portable : Phần cốt lõi của REL ( không tính REL Syscalls ) thì hoàn toàn Freestanding .
+## Cài đặt
+Dự án này có bao gồm một bộ công cụ phát triển là RDK . Nó bao gồm Assembler , DisAssembler , State Machine . Chúng sẽ được biên dịch lại để tạo thành một tệp duy nhất là `rdk` . Được rồi , để biên dịch dự án thì bạn có thể chạy `build.sh` trong thư mục `build/`
+```sh
+$ sh build.sh
+```
 ## Sử dụng
-REL có một bộ Devkit nhỏ là [RDK](https://github.com/viet206/rdk) . Bạn có thể tìm cách biên dịch mã nguồn sang mã Bytecode . Khi đó , ta có 2 cách để thực thi mã bytecode:
-- Cách 1 : Gọi hàm thực thi
-```c
-word_t instr[] = { ... };
-
-int result = rel_main(instr);
+Bạn có thể kham khảo bằng `rdk -h`
+```sh
+$ rdk -c file.rel -o file.rb
+$ rdk -e file.rb
 ```
-- Cách 2 : Sử dụng Loader .
-```
-rdk -e a.rel
-```
-## Lưu ý
-Dự án vẫn còn đang phát triển . Bạn có thể đóng góp nó
+## Đóng góp
+Hiện tại dự án vẫn còn đang phát triển và chưa hoàn thiện . Bạn có thể đóng góp một chút để giúp nó tốt hơn.
 ## Giấy phép
-Dự án được cấp phép theo giấy phép MIT . vui lòng đọc LICENSE để biết thêm chi tiết
+Dự án được đăng ký theo giấy phép MIT . Vui lòng đọc [LICENSE](LICENSE) để biết thêm chi tiết.
