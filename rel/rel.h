@@ -1,7 +1,8 @@
 #ifndef RAW_EXECUTION_LAYER
 #define RAW_EXECUTION_LAYER
 
-#define __ENABLE_DEBUG_CONTEXT__ 1
+#define __ENABLE_DEBUG_CONTEXT__ 0
+#define REL_VERSION "0.0.1"
 
 #define DEF_LABEL(num,name) [num] = &&HANDLER_##name
 #define DEF_OPCODE(name,handler) HANDLER_##name: { handler; }
@@ -37,13 +38,19 @@ typedef unsigned int word_t;
 typedef enum {
 	OP_MOV,
 	OP_ADD,
-	OP_JEQ,
-	OP_JNE,
 	OP_CALL,
 	OP_RET,
+	OP_CEQ, // Call if QE
+	OP_CNE, // Call if NE
+	OP_CGT, // call if GT
+	OP_CLT, // Call if LT
+	OP_SYS, // Syscall
 	OP_EXIT
 }opcodes_list;
 
-int rel_main(const word_t* restrict c);
+extern void (*systab[2])(int*);
+extern word_t* __start_point__;
+
+int rel_main(word_t* restrict c);
 
 #endif

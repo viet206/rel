@@ -3,3 +3,8 @@ ChangeLog REL Project
 -- Version 0.0.1 --- ( 20:35 12/12/2026 )
 Được rồi . Vì changelog được tạo sau khi phát triển dự án nên tôi sẽ đưa số phiên bản của dự án về 0.0.1 . Bây giờ nó đã có rất nhiều sự thay đổi so với trước đây . Tôi lấy Mốc là hiện tại . Nên Lần thay đổi này sẽ chẳng có gì mới để ghi chú cả.
 
+-- Commit --- ( 9:30 16/12/2026 )
+- Một số thay đổi mới :
+ + sửa lại cấu trúc mã nguồn
+ + thêm 1 cơ chế Dispatch cho REL
+ + Tối ưu hiệu suất
