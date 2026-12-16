@@ -1,5 +1,23 @@
 #include "asm.h"
 
+const symbol symtab[] = {
+	DEFINE_SYMBOL("mov",FULL_OPFMT,OP_MOV),
+	DEFINE_SYMBOL("add",FULL_OPFMT,OP_ADD),
+	DEFINE_SYMBOL("exit",SINGLE_OPFMT,OP_EXIT),
+}
+
+const symtab_size = sizeof(symtab) / sizeof(symtab[0]);
+
+int LOOKUP_SYMBOL(symbol** sym,char* name) {
+	for ( int i = 0 ; i <= symtab_size ; i++ ) {
+		if (strcmp(name,symtab[i].name) == 0) {
+			*sym = &symtab[i];
+			return 1;
+		}
+	}
+	return 0;
+}
+
 void FULL_OPFMT_GENWORD(asm_ctx* c) {
 	char* end;
 	

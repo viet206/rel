@@ -8,9 +8,14 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <unistd.h>
+#include <ctype.h>
 
 #define TOKEN_LIMITS 32
 #define STRING_LIMIT 32
+
+/* Một số thay đổi
+ * - Biên dịch với Bảng Symtab . lần này sẽ mò Pipeline để sửa
+ */
 
 typedef struct {
 	char* name;
@@ -48,6 +53,9 @@ typedef struct {
 	// For Symbol
 	int opfmt;
 	uint8_t opcode;
+
+	// For Assembler
+	int setup_startpoint;
 
 }asm_ctx;
 
