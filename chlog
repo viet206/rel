@@ -12,4 +12,8 @@ ChangeLog REL Project
  -- Commit -- ( 17:22 16/12/2026 )
  - Đã thêm 1 thiết kế quan trọng ( Ánh xạ theo OPFMT )
  - Dự kiến thêm "#" để làm ký hiệu lấy địa chỉ của nhãn ( hữu ích cho các thao tác mov ) . Tuy nhiên thì đây chỉ là dự kiến nên tạm thời vẫn bình thường.
- - sửa các lỗi về việc các trường REG ( r ) , IMM ( $ ) bị Validate báo lỗi không hợp lệ.
+ - sửa các lỗi về việc các trường REG ( r ) , IMM ( $ ) bị Validate báo lỗi không hợp lệ.  
+
+-- Commit -- ( 15:10 20/12/2026 )
+- thiết kế lại pipeline cho Compiler ( đồng thời đổi tên sang relc )
+- lưu trữ triển khai GTSW ( có đuôi .archived )

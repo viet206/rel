@@ -24,25 +24,25 @@ FILE* OPEN_BIN(const char *file) {
     const char *ext = strrchr(file, '.');
 
     if (ext == NULL || strcmp(ext, ".rb") != 0) {
-        printf("LOADER [E]: \"%s\" not a rel binary\n", file);
+        printf("loader: \"%s\" not a rel binary\n", file);
         return NULL;
     }
 
     fp = fopen(file, "rb");
 
     if (fp == NULL) {
-        printf("LOADER [E]: \"%s\" not found\n", file);
+        printf("loader: \"%s\" not found\n", file);
         return NULL;
     }
 
     if (fread(checksum, 1, 3, fp) != 3) {
-        printf("LOADER [E]: cannot read checksum\n");
+        printf("loader: cannot read checksum\n");
         fclose(fp);
         return NULL;
     }
 
     if (strcmp(checksum, "REL") != 0) {
-        printf("LOADER [E]: checksum \"%s\" not valid\n", checksum);
+        printf("loader: checksum \"%s\" not valid\n", checksum);
         return NULL;
     }
 
@@ -61,6 +61,9 @@ int main(int argc, char **arg) {
 	}
 
 	fp = OPEN_BIN(arg[1]);
+	if (!fp) {
+		exit(1);
+	}
 
 	fseek(fp,0,SEEK_END);
 	size = ftell(fp);

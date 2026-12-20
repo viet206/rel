@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 void sys_print(int* s) {
-	char* point = (char*) __start_point__;
+	char* point = (char*) entry_point;
 	printf("%s",point + *s);
 	--s;
 }
