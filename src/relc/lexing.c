@@ -1,16 +1,17 @@
 #include "relc.h"
 
-int LEXING(char** token,char* line) {
+int __relc_lexing(long_ctx* c,char* line) {
+	char (*token)[32] = c->token;
+	c->tc = 0;
 	char* str;
-	int tc = 0;
 
 	str = strtok(line,"\n\t\r, ");
 	while ( str != NULL ) {
 		// Check comment
 		if ( *str == '|' ) return RELC_FALSE;
 
-		memcpy(token[tc],str,strlen(str));
-		++tc;
+		memcpy(token[c->tc],str,strlen(str));
+		++(c->tc);
 		str = strtok(NULL,"\n\t\r, ");
 	}
 

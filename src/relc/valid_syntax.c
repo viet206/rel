@@ -24,44 +24,47 @@ int VALID_LABEL(char* token) {
 	return RELC_TRUE;
 };
 
-int PARSING(uint8_t* ir,char** token,char** err,symbol* op) {
-	symbol sym;
+int __relc_valid_syntax(long_ctx* c) {
+	int prefix_valid;
+	char (*token)[32] = c->token;
 
-	if (!LOOKUP_SYMBOL(&sym,token[0])) {
-		*err = token[0];
+	if (!__lookup_sym(c,token[0])) {
+		c->tokerr = token[0];
 		return RELC_FALSE;
 	}
 
-	switch (sym.fmt) {
+	switch (c->sym.fmt) {
 		case FULL_OPFMT:
 			if (!VALID_REG(token[1])) {
-				*err = token[1];
+				c->tokerr = token[1];
 				return RELC_FALSE;
 			}
 			if (!VALID_REG(token[2])) {
-				*err = token[2];
-				return RELC_FALSE;
-			}
-			if (VALID_IMM(token[3])) {
-				ir[3] = IMM;
-			}else if (VALID_LABEL(token[3])) {
-				ir[3] = LABEL;
-			}else{
-				*err = token[3];
+				c->tokerr = token[2];
 				return RELC_FALSE;
 			}
 
-			ir[0] = OPCODE;
-			ir[1] = REG_DST;
-			ir[2] = REG_SRC;
-			ir[4] = END;
-			break;
+			// check imm
+			prefix_valid =
+				VALID_IMM(token[3]) ||
+				VALID_LABEL(token[3])
+			;
+
+			if (!prefix_valid) {
+					c->tokerr = token[3];
+					return RELC_FALSE;
+			}
 
 		case SINGLE_OPFMT:
-			ir[0] = OPCODE;
-			ir[1] = END;
-			break;
+			prefix_valid =
+				VALID_IMM(token[1]) ||
+				VALID_LABEL(token[1])
+			;
+			if (!prefix_valid) {
+				c->tokerr = token[1];
+				return RELC_FALSE;
+			}
+
 	}
-	*op = sym;
 	return RELC_TRUE;
 }

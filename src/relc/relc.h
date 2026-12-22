@@ -9,14 +9,9 @@
 #include <stdint.h>
 #include <unistd.h>
 
-#define RELC_VERSION "0.0.1"
+#define RELC_VERSION "0.0.2"
 #define RELC_TRUE 1
 #define RELC_FALSE 0
-
-/* BUGS :
- Lexing nhai Token comment xong , parser vẫn tra cứu chuỗi Byte NULL nên
-bị lỗi
-*/
 
 typedef struct {
 	char* name;
@@ -25,39 +20,30 @@ typedef struct {
 }symbol;
 
 enum {
-	// Field ( IC - intermediate code )
-	REG_DST = 0x24,
-	REG_SRC = 0x36,
-	IMM = 0x48,
-	LABEL = 0x69,
-	END = 0x67,
-	OPCODE = 0x09,
-
-	// OPFMT
-	FULL_OPFMT = 0x77,
-	SINGLE_OPFMT = 0x66
+	FULL_OPFMT,
+	SINGLE_OPFMT
 };
 
 typedef struct {
 	uint32_t* code;
 	uint32_t pc;
+
+	char token[32][32];
+	uint32_t word;
+	symbol sym;
+	int tc;
+	char* tokerr;
+
 }long_ctx;
 
 // Định nghĩa API cục bộ
-extern const symbol const symtab[];
+extern const symbol symtab[];
 extern const int symtab_size;
-extern int ENCODE_PREFIX(char* token);
 
-/* Memory */
-long_ctx* relc_init(int size_word);
-void relc_clean(long_ctx* c);
-
-/* Symbol */
-int LOOKUP_SYMBOL(symbol* sym,char* name);
-
-/* Compile Stage */
-int LEXING(char** token,char* line);
-int PARSING(uint8_t* ir,char** token,char** token_err,symbol* op);
-void COMPILE_LINE(long_ctx* c,char* instr);
+extern int __relc_lexing(long_ctx* c,char* line);
+extern int __relc_valid_syntax(long_ctx* c);
+extern void build_instr(long_ctx* c);
+extern int __lookup_sym(long_ctx* c,char* name);
+extern int __encode_prefix(char* token);
 
 #endif

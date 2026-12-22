@@ -17,3 +17,6 @@ ChangeLog REL Project
 -- Commit -- ( 15:10 20/12/2026 )
 - thiết kế lại pipeline cho Compiler ( đồng thời đổi tên sang relc )
 - lưu trữ triển khai GTSW ( có đuôi .archived )
+
+-- Commit -- ( 20:29 22/12/2026 )
+- Chỉnh sửa thiết kế cho RELC ( đơn giản hóa Pipeline lại )

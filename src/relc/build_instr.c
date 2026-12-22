@@ -1,0 +1,25 @@
+#include "relc.h"
+
+void build_instr(long_ctx* c) {
+	symbol sym = c->sym;
+	char (*token)[32] = c->token;
+
+	// instruction
+	uint8_t rd = 0;
+	uint8_t rs = 0;
+	uint16_t imm = 0;
+
+	switch ( sym.fmt ) {
+		case FULL_OPFMT:
+			rd = __encode_prefix(token[1]);
+			rs = __encode_prefix(token[2]);
+			imm = __encode_prefix(token[3]);
+			break;
+
+		case SINGLE_OPFMT:
+			imm = __encode_prefix(token[1]);
+			break;
+	}
+
+	// Emit code
+}
