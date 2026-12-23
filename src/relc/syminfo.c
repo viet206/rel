@@ -45,3 +45,17 @@ int __encode_prefix(char* token) {
 	}
 	return 0;
 }
+
+void __log_build_proc(long_ctx* c) {
+	char (*token)[32] = c->token;
+
+	// DUMP Token
+	printf("token:");
+	for ( int i = 0 ; i <= c->tc ; i++ ) {
+		printf(" %s ,",token[i]);
+	}
+	putchar('\n');
+
+	// DUMP Word
+	printf("word: %08x\n",c->word);
+}

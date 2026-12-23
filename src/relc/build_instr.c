@@ -1,6 +1,6 @@
 #include "relc.h"
 
-void build_instr(long_ctx* c) {
+void __build_instr(long_ctx* c) {
 	symbol sym = c->sym;
 	char (*token)[32] = c->token;
 
@@ -22,4 +22,14 @@ void build_instr(long_ctx* c) {
 	}
 
 	// Emit code
+	c->word =
+	( SET_OP(sym.code) ) |
+	( SET_RD(rd) ) |
+	( SET_RS(rs) ) |
+	( SET_IMM(imm) );
+
+	__log_build_proc(c);
+
+	c->code[c->pc] = c->word;
+	++(c->pc);
 }

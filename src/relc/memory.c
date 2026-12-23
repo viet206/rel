@@ -1,6 +1,6 @@
 #include "relc.h"
 
-long_ctx* __cinit(int size) {
+long_ctx* __relc_cinit(int size) {
 	long_ctx* c;
 
 	c = malloc(sizeof(long_ctx));
@@ -16,7 +16,7 @@ long_ctx* __cinit(int size) {
 	return c;
 }
 
-void __cfree(long_ctx** c) {
+void __relc_cfree(long_ctx** c) {
 	if ( *c == NULL ) return;
 
 	free((*c)->code);
