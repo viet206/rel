@@ -23,8 +23,9 @@ int main(int argc,char** arg) {
 	while ( fgets(line,64,filein) != NULL ) {
 		if(__relc_lexing(c,line)) {
 			if (!__relc_valid_syntax(c)) {
-				printf("%s: error : token %s not valid\n",
+				printf("in %s , line %d:\n\ttoken \"%s\" not valid\n",
 					arg[1],
+					c->atline,
 					c->tokerr);
 				__relc_cfree(&c);
 				return 1;

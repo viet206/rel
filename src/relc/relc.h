@@ -33,6 +33,7 @@ typedef struct {
 	symbol sym;
 	int tc;
 	char* tokerr;
+	int atline;
 
 }long_ctx;
 

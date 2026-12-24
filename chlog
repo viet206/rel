@@ -20,3 +20,6 @@ ChangeLog REL Project
 
 -- Commit -- ( 20:29 22/12/2026 )
 - Chỉnh sửa thiết kế cho RELC ( đơn giản hóa Pipeline lại )
+
+-- Commit -- ( 18:13 24/12/2026 )
+- Nâng cấp khả năng báo lỗi của RELC ( bổ sung việc sai tại dòng mấy )
