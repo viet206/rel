@@ -52,7 +52,7 @@ FILE* OPEN_BIN(const char *file) {
 int main(int argc, char **arg) {
 	FILE* fp;
 	long size;
-	uint32_t code[131072] = {0};
+	uint32_t code[65536] = {0};
 	uint32_t* exec_code = &code[4];
 
 	if (argc < 2) {
@@ -69,11 +69,12 @@ int main(int argc, char **arg) {
 	size = ftell(fp);
 	fseek(fp,0,SEEK_SET);
 
+	printf("file size: %d\n",size);
 	if ( size > 131072 * 4 ) {
 		printf("OOM Bytecode\n");
 		exit(1);
 	}
-	fread(code,1,size,fp);
+	fread(code,size,sizeof(unsigned char),fp);
 
 	int result = rel_main(exec_code);
 

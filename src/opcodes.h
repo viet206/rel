@@ -12,11 +12,35 @@
 #define GET_IMM(w) (( w >> 16 ) & 0xFFFF )
 
 typedef enum {
+	// register I/O
 	OP_MOV = 0x0,
+	OP_RMOV,
+	OP_LDR4,
+	OP_STR4,
+	OP_LDR2,
+	OP_STR2,
+	OP_LDR1,
+	OP_STR1,
+
+	// Stack I/O
+	OP_PUSH,
+	OP_POP,
+	OP_DROP,
+	OP_SWP,
+
+	// register math
 	OP_ADD,
+	OP_MUL,
+
+	//  control flow
 	OP_CALL,
 	OP_RET,
-	OP_EXIT
+	OP_CEQ,
+	OP_CNE,
+
+	// System
+	OP_EXIT,
+	OP_SYS
 }opcodes;
 
 #endif

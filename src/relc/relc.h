@@ -48,6 +48,8 @@ extern int __lookup_sym(long_ctx* c,char* name);
 extern int __encode_prefix(char* token);
 extern void __relc_cfree(long_ctx** c);
 extern long_ctx* __relc_cinit(int size);
+
 extern void __log_build_proc(long_ctx* c);
+extern void __log_pcode(long_ctx* c);
 
 #endif

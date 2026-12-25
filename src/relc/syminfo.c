@@ -32,16 +32,15 @@ int __lookup_sym(long_ctx* c,char* name) {
 
 // chỉ đúng cho r[reg] , $imm
 int __encode_prefix(char* token) {
-	++token;
 	char* end;
 
-	switch (*token) {
+	switch (token[0]) {
 		case '$':
-			return strtol(token,&end,0);
+			return strtol(token + 1,&end,0);
 		case '@':
 			return 0;
 		case 'r':
-			return strtol(token,&end,0);
+			return strtol(token + 1,&end,0);
 	}
 	return 0;
 }
@@ -51,11 +50,25 @@ void __log_build_proc(long_ctx* c) {
 
 	// DUMP Token
 	printf("token:");
-	for ( int i = 0 ; i <= c->tc ; i++ ) {
-		printf(" %s ,",token[i]);
+	printf(" %s",token[0]);
+	for ( int i = 1 ; i <= ( c->tc - 1 )  ; i++ ) {
+		printf(" %s",token[i]);
+		if ( i < ( c->tc - 1 )) putchar(',');
 	}
 	putchar('\n');
 
 	// DUMP Word
 	printf("word: %08x\n",c->word);
+}
+
+void __log_pcode(long_ctx* c) {
+	uint32_t* code = c->code;
+	uint32_t pc = 0;
+
+	printf("Bytecode Dump\n");
+	for ( pc = 0 ; pc < c->pc ; pc++ ) {
+		if (( pc % 8 ) == 0) putchar('\n');
+
+		printf(" %08x",code[pc]);
+	}
 }

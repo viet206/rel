@@ -2,8 +2,11 @@
 
 int __relc_lexing(long_ctx* c,char* line) {
 	char (*token)[32] = c->token;
-	c->tc = 0;
 	char* str;
+
+	// Clean old token
+	c->tc = 0;
+	memset(token,0,32 * 32);
 
 	str = strtok(line,"\n\t\r, ");
 	while ( str != NULL ) {

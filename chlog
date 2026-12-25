@@ -23,3 +23,7 @@ ChangeLog REL Project
 
 -- Commit -- ( 18:13 24/12/2026 )
 - Nâng cấp khả năng báo lỗi của RELC ( bổ sung việc sai tại dòng mấy )
+
+-- Commit -- ( 20:20 25/12/2026 )
+- cung cấp khả năng Dump Bytecode
+- Fix bug của __encode_prefix ( do viết code ẩu )

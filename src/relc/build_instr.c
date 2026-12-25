@@ -28,8 +28,6 @@ void __build_instr(long_ctx* c) {
 	( SET_RS(rs) ) |
 	( SET_IMM(imm) );
 
-	__log_build_proc(c);
-
 	c->code[c->pc] = c->word;
 	++(c->pc);
 	++(c->atline);
