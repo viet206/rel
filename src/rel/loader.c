@@ -21,13 +21,6 @@ FILE* OPEN_BIN(const char *file) {
     FILE *fp;
     char checksum[4] = {0};
 
-    const char *ext = strrchr(file, '.');
-
-    if (ext == NULL || strcmp(ext, ".rb") != 0) {
-        printf("loader: \"%s\" not a rel binary\n", file);
-        return NULL;
-    }
-
     fp = fopen(file, "rb");
 
     if (fp == NULL) {
@@ -53,7 +46,7 @@ int main(int argc, char **arg) {
 	FILE* fp;
 	long size;
 	uint32_t code[65536] = {0};
-	uint32_t* exec_code = &code[4];
+	uint32_t* exec_code = &code[1];
 
 	if (argc < 2) {
         	PRINT_HELP(arg[0]);
@@ -69,16 +62,14 @@ int main(int argc, char **arg) {
 	size = ftell(fp);
 	fseek(fp,0,SEEK_SET);
 
-	printf("file size: %d\n",size);
-	if ( size > 131072 * 4 ) {
+	if ( size > 65536 * 4 ) {
 		printf("OOM Bytecode\n");
 		exit(1);
 	}
-	fread(code,size,sizeof(unsigned char),fp);
+	fread(code,sizeof(unsigned char),size,fp);
 
 	int result = rel_main(exec_code);
 
 	fclose(fp);
 	return 0;
 }
-

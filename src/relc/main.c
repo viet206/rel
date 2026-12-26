@@ -1,56 +1,68 @@
 #include "relc.h"
+#include <string.h>
 
-char* help_command =
-"REL Compiler %s\n"
-"Usage: %s file ...\n"
-"Option:
+char* msg =
+"REL Compiler v%s\n"
+"Usage: %s file\n"
+;
 
 int main(int argc,char** arg) {
-	long_ctx* c = __relc_cinit(128);
-	FILE* filein;
-	FILE* fileout;
-	char line[64] = {0};
+	FILE* fp;
+	FILE* output;
+	char* name_file;
+	long_ctx c = {0};
 
 	if ( argc < 2 ) {
-		puts("No");
-		__relc_cfree(&c);
+		printf(msg,RELC_VERSION,arg[0]);
 		return 1;
 	}
 
-	filein = fopen(arg[1],"r");
-	if (!filein) {
+	// Init
+	fp = fopen(arg[1],"r");
+	if (!fp) {
 		printf("Cannot open: %s\n",arg[1]);
-		__relc_cfree(&c);
 		return 1;
 	}
 
-	// Add checksum
-	memcpy(c->code,"REL",4);
-	++(c->pc);
+	// Check hau to
+	/*
+	char* ext = strchr(name_file,'.');
+	if (ext == NULL || strcmp(ext, ".rc") != 0) {
+        printf("loader: \"%s\" not a rel file\n",name_file);
+        free(c.code);
+        return RELC_FALSE;
+    }
+    */
 
-	// getline
-	while ( fgets(line,64,filein) != NULL ) {
-		if(__relc_lexing(c,line)) {
-			if (!__relc_valid_syntax(c)) {
-				printf("in %s , line %d: token \"%s\" not valid\n",
-					arg[1],
-					c->atline,
-					c->tokerr);
-				__relc_cfree(&c);
-				return 1;
+	// Compile line
+	while (fgets(c.line,64,fp) != NULL) {
+		if (relc_lexing(&c)) {
+			if (!relc_check(&c)) {
+				printf(
+					"%s:%d:%d token \"%s\" not valid\n",
+					name_file,
+					c.atline,
+					c.index_tokerr,
+					c.tokerr
+				);
+				free(c.code);
 			}
-			__build_instr(c);
-			__log_build_proc(c);
 		}
+		relc_codegen(&c);
 	}
-	__log_pcode(c);
+	relc_patching(&c);
 
-	// Write out
-	fileout = fopen("rel.out","wb");
-	fwrite(c->code,c->pc,sizeof(uint32_t),fileout);
+	// Writeout
+	output = fopen("rel.out","wb");
+	if (!output) {
+		printf("Cannot Write output file");
+		free(c.code);
+		return 1;
+	}
 
-	// Clean
-	fclose(filein);
-	fclose(fileout);
-	__relc_cfree(&c);
+	// Write checksum
+	fwrite("REL",4,1,output);
+	fseek(output,4,SEEK_SET);
+	fwrite(c.code,c.pc,sizeof(uint32_t),output);
+	free(c.code);
 }

@@ -13,7 +13,7 @@ void sys_exit(int* s) {
 	--s;
 }
 
-const void (*systab[2])(int*) = {
+void (*systab[2])(int*) = {
 	[0] = sys_exit,
 	[1] = sys_print
 };

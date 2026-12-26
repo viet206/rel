@@ -1,7 +1,7 @@
 #ifndef RAW_EXECUTION_LAYER
 #define RAW_EXECUTION_LAYER
 
-#include "opcodes.h"
+#include "../opcodes.h"
 
 #define REL_VERSION "0.0.1"
 

@@ -1,8 +1,8 @@
 #include "relc.h"
 
-void __build_instr(long_ctx* c) {
+void relc_codegen(long_ctx* c) {
 	symbol sym = c->sym;
-	char (*token)[32] = c->token;
+	char (*token)[64] = c->token;
 
 	// instruction
 	uint8_t rd = 0;
@@ -11,13 +11,13 @@ void __build_instr(long_ctx* c) {
 
 	switch ( sym.fmt ) {
 		case FULL_OPFMT:
-			rd = __encode_prefix(token[1]);
-			rs = __encode_prefix(token[2]);
-			imm = __encode_prefix(token[3]);
+			rd = global_encode_prefix(token[1]);
+			rs = global_encode_prefix(token[2]);
+			imm = global_encode_prefix(token[3]);
 			break;
 
 		case SINGLE_OPFMT:
-			imm = __encode_prefix(token[1]);
+			imm = global_encode_prefix(token[1]);
 			break;
 	}
 

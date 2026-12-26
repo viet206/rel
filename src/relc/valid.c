@@ -24,11 +24,11 @@ int is_label(char* token) {
 	return RELC_TRUE;
 };
 
-int __relc_valid_syntax(long_ctx* c) {
+int relc_check(long_ctx* c) {
 	int prefix_valid;
-	char (*token)[32] = c->token;
+	char **token = c->token;
 
-	if (!__lookup_sym(c,token[0])) {
+	if (!global_lookup_sym(c,token[0])) {
 		c->tokerr = token[0];
 		return RELC_FALSE;
 	}
@@ -44,7 +44,9 @@ int __relc_valid_syntax(long_ctx* c) {
 				return RELC_FALSE;
 			}
 			if (is_imm(token[3])) {
+			    // Pass if true
 			}else if (is_label(token[3])) {
+			    // Pass if true
 			}else{
 				c->tokerr = token[3];
 				return RELC_FALSE;

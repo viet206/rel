@@ -1,13 +1,5 @@
 #include "relc.h"
 
-/* Chỗ này chuyên xử lý Symbol , bao gồm :'
- *	+ tra cứu Symbol ( mov , add )
- *	+ xử lý các Symbol đặc biệt
- *		+ $calar
- *		+ @ddress
- *	( Chỉ xử lý , không Valid )
- */
-
 #define SYMBOL(n,f,c) \
 	{ .name = n , .fmt = f , .code = c }
 
@@ -16,10 +8,9 @@ const symbol symtab[] = {
 	SYMBOL("add",FULL_OPFMT,OP_ADD),
 	SYMBOL("exit",SINGLE_OPFMT,OP_EXIT)
 };
-
 const int symtab_size = sizeof(symtab) / sizeof(symtab[0]);
 
-int __lookup_sym(long_ctx* c,char* name) {
+int global_lookup_sym(long_ctx* c,char* name) {
 	for ( int i = 0 ; i < symtab_size ; i++ ) {
 		// !strcmp <=> strcmp == 0
 		if (!strcmp(name,symtab[i].name)) {
@@ -30,8 +21,7 @@ int __lookup_sym(long_ctx* c,char* name) {
 	return RELC_FALSE;
 }
 
-// chỉ đúng cho r[reg] , $imm
-int __encode_prefix(char* token) {
+int global_encode_prefix(char* token) {
 	char* end;
 
 	switch (token[0]) {
@@ -45,8 +35,8 @@ int __encode_prefix(char* token) {
 	return 0;
 }
 
-void __log_build_proc(long_ctx* c) {
-	char (*token)[32] = c->token;
+void global_log_build(long_ctx* c) {
+	char (*token)[64] = c->token;
 
 	// DUMP Token
 	printf("token:");
@@ -59,16 +49,4 @@ void __log_build_proc(long_ctx* c) {
 
 	// DUMP Word
 	printf("word: %08x\n",c->word);
-}
-
-void __log_pcode(long_ctx* c) {
-	uint32_t* code = c->code;
-	uint32_t pc = 0;
-
-	printf("Bytecode Dump\n");
-	for ( pc = 0 ; pc < c->pc ; pc++ ) {
-		if (( pc % 8 ) == 0) putchar('\n');
-
-		printf(" %08x",code[pc]);
-	}
 }

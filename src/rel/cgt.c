@@ -9,20 +9,34 @@ int rel_main(word_t* restrict c) {
 	int* stack = &r[16];
 
 	const void* const jmptab[] = {
-		[OP_MOV] = &&handler_mov,
+		[OP_IMOV] = &&handler_imov,
+		[OP_RMOV] = &&handler_rmov,
+
 		[OP_ADD] = &&handler_add,
 		[OP_CALL] = &&handler_call,
 		[OP_RET] = &&handler_ret,
+
 		[OP_EXIT] = &&handler_exit,
+		[OP_SYS] = &&handler_sys
 	};
 
 	w = *c;
 	goto *jmptab[GET_OP(w)];
 
-handler_mov:
-	r[GET_RD(w)] = r[GET_RS(w)] + GET_IMM(w);
+handler_sys:
+    systab[GET_IMM(w)](stack);
+    w = *(++c);
+    goto *jmptab[GET_OP(w)];
+
+handler_imov:
+	r[GET_RD(w)] = GET_IMM(w);
 	w = *(++c);
 	goto *jmptab[GET_OP(w)];
+
+handler_rmov:
+    r[GET_RD(w)] = r[GET_RS(w)];
+    w = *(++c);
+    goto *jmptab[GET_OP(w)];
 
 handler_add:
 	r[GET_RD(w)] += r[GET_RS(w)] + GET_IMM(w);

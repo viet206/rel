@@ -1,12 +1,13 @@
 #include "relc.h"
 
-int __relc_lexing(long_ctx* c,char* line) {
-	char (*token)[32] = c->token;
+int relc_lexing(long_ctx* c) {
+	char* line = c->line;
+	char** token = c->token;
 	char* str;
 
 	// Clean old token
 	c->tc = 0;
-	memset(token,0,32 * 32);
+	memset(token,0,8 * 32);
 
 	str = strtok(line,"\n\t\r, ");
 	while ( str != NULL ) {

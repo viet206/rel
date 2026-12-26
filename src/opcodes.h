@@ -13,34 +13,34 @@
 
 typedef enum {
 	// register I/O
-	OP_MOV = 0x0,
-	OP_RMOV,
-	OP_LDR4,
-	OP_STR4,
-	OP_LDR2,
-	OP_STR2,
-	OP_LDR1,
-	OP_STR1,
+	OP_EXIT = 0x00,
+	OP_IMOV = 0x01,
+	OP_RMOV = 0x02,
+	OP_LDR4 = 0x03,
+	OP_STR4 = 0x04,
+	OP_LDR2 = 0x05,
+	OP_STR2 = 0x06,
+	OP_LDR1 = 0x07,
+	OP_STR1 = 0x08,
 
 	// Stack I/O
-	OP_PUSH,
-	OP_POP,
-	OP_DROP,
-	OP_SWP,
+	OP_PUSH = 0x09,
+	OP_POP = 0x0A,
+	OP_DROP = 0x0B,
+	OP_SWP = 0x0C,
 
 	// register math
-	OP_ADD,
-	OP_MUL,
+	OP_ADD = 0x0D,
+	OP_MUL = 0x0E,
 
 	//  control flow
-	OP_CALL,
-	OP_RET,
-	OP_CEQ,
-	OP_CNE,
+	OP_CALL = 0x0F,
+	OP_RET = 0x10,
+	OP_CEQ = 0x11,
+	OP_CNE = 0x12,
 
 	// System
-	OP_EXIT,
-	OP_SYS
+	OP_SYS = 0x13
 }opcodes;
 
 #endif
